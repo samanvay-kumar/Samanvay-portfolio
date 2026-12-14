@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/playwright-report
+/test-results
 
 # next.js
 /.next/
@@ -19,23 +21,47 @@
 
 # production
 /build
+/dist
 
 # misc
 .DS_Store
+Thumbs.db
+desktop.ini
 *.pem
+*.key
+*.swp
+*.swo
+*~
 
-# debug
+# logs
+*.log
+logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (secrets); keep an example file if one is added
 .env*
+!.env.example
 
-# vercel
+# deployment platforms
 .vercel
+.render
+
+# caches
+.turbo
+.eslintcache
+.cache/
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# local AI-assistant settings (personal, may hold local paths)
+.claude/settings.local.json

@@ -1,26 +1,97 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Résumé sheet: the one-page layout, used on large screens and on paper. */
+@custom-variant sheet {
+  @media print {
+    @slot;
+  }
+  @media (min-width: 64rem) {
+    @slot;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Design tokens: "signal on ink", dark only.
+ * Midnight: blue-black surfaces with soft indigo/violet light.
+ * --signal is for progress and live state only; --amber is rare; the glow
+ * colors are for ambient light only. Text stays ink/muted on bg. All styling lives in Tailwind utilities in components;
+ * animation is Motion. This file holds tokens and a minimal base only.
+ */
+@theme static {
+  --color-bg: #07080d;
+  --color-surface: #0f111a;
+  --color-elevated: #161925;
+  --color-line: #222636;
+  --color-ink: #eceef4;
+  --color-muted: #9a9fb2;
+  --color-signal: #7cffb2;
+  --color-amber: #ffb547;
+
+  /* Ambient light only (backgrounds, never text or fills). */
+  --color-glow-indigo: #6366f1;
+  --color-glow-violet: #8b5cf6;
+  --color-glow-sky: #38bdf8;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --text-section: clamp(2rem, 4.2vw, 3.5rem);
+  --text-section--line-height: 1.05;
+
+  --spacing-header: 3.5rem;
+
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(0.8);
+    }
+  }
+}
+
+/* Mono metadata label used across the trace UI. */
+@utility trace-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  html {
+    @apply bg-bg text-ink antialiased print:bg-white;
+    color-scheme: dark;
+  }
+  body {
+    /* No background here: the html canvas is the page color, so the fixed
+       aurora layer (z -10) can glow between it and the content. */
+    @apply font-sans text-ink print:bg-white print:text-black;
+  }
+  ::selection {
+    @apply bg-ink text-bg;
+  }
+  :focus-visible {
+    @apply rounded-[2px] outline-2 outline-offset-3 outline-ink;
+  }
+  /* In-page nav focus targets: no ring. */
+  :is(section, main)[tabindex="-1"]:focus {
+    @apply outline-none;
+  }
+  section[id] {
+    @apply scroll-mt-header;
+  }
+}
+
+/* Tailwind has no @page utility. Used by /resume and scripts/resume-pdf.mjs. */
+@page {
+  size: A4;
+  margin: 0;
 }
